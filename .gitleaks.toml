@@ -1,0 +1,15 @@
+title = "heliosphere corona gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore gitignored private local test scratch directory"
+paths = [
+    '''^\.local-test/''',
+]
+
+[[rules]]
+id = "no-internal-domain-leak"
+description = "Prevent internal testing hostnames from leaking into tracked public repo files"
+regex = '''(?i)command\.heliospheresecurity\.com'''

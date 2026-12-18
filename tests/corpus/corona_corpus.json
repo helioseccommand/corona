@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "component": "corona",
+  "origin": "infra/caddy/tests/test_edge_acme.py",
+  "b64u_cases": [
+    {
+      "id": "empty",
+      "hex": "",
+      "expect": ""
+    },
+    {
+      "id": "url_safe_unpadded",
+      "hex": "fbff",
+      "expect": "-_8"
+    },
+    {
+      "id": "hello",
+      "hex": "68656c6c6f",
+      "expect": "aGVsbG8"
+    }
+  ],
+  "hosts_from_env_cases": [
+    {
+      "id": "ui_and_api_hosts",
+      "env": {
+        "EDGE_UI_HOST": "Command.Example.Test.",
+        "EDGE_API_HOST": "api.command.example.test"
+      },
+      "expect": [
+        "command.example.test",
+        "api.command.example.test"
+      ]
+    },
+    {
+      "id": "library_placeholder_ignored",
+      "env": {
+        "EDGE_UI_HOST": "command.example.test",
+        "EDGE_API_HOST": "api.command.example.test",
+        "EDGE_LIBRARY_HOST": "library.invalid"
+      },
+      "expect": [
+        "command.example.test",
+        "api.command.example.test"
+      ]
+    },
+    {
+      "id": "library_real_host_included",
+      "env": {
+        "EDGE_UI_HOST": "command.example.test",
+        "EDGE_API_HOST": "api.command.example.test",
+        "EDGE_LIBRARY_HOST": "library.example.test"
+      },
+      "expect": [
+        "command.example.test",
+        "api.command.example.test",
+        "library.example.test"
+      ]
+    },
+    {
+      "id": "acme_hosts_overrides_and_deduplicates",
+      "env": {
+        "ACME_HOSTS": "A.Example.Test, b.example.test., a.example.test",
+        "EDGE_UI_HOST": "ignored.example.test"
+      },
+      "expect": [
+        "a.example.test",
+        "b.example.test"
+      ]
+    }
+  ],
+  "next_delay_cases": [
+    {
+      "id": "first_transient_error",
+      "previous": 0,
+      "is_validation": false,
+      "min": 30,
+      "max": 600,
+      "floor_validation": 300,
+      "expect": 30
+    },
+    {
+      "id": "second_transient_doubles",
+      "previous": 30,
+      "is_validation": false,
+      "min": 30,
+      "max": 600,
+      "floor_validation": 300,
+      "expect": 60
+    },
+    {
+      "id": "first_validation_error_uses_floor",
+      "previous": 0,
+      "is_validation": true,
+      "min": 30,
+      "max": 600,
+      "floor_validation": 300,
+      "expect": 300
+    },
+    {
+      "id": "second_validation_doubles_to_cap",
+      "previous": 300,
+      "is_validation": true,
+      "min": 30,
+      "max": 600,
+      "floor_validation": 300,
+      "expect": 600
+    },
+    {
+      "id": "capped_at_max",
+      "previous": 500,
+      "is_validation": false,
+      "min": 30,
+      "max": 600,
+      "floor_validation": 300,
+      "expect": 600
+    }
+  ]
+}
